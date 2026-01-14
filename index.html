@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galactic BMI - Solar System Voyage</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@200;400;600;800&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --space-bg: #020617;
+            --neon-blue: #00d4ff;
+            --neon-purple: #9d00ff;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--space-bg);
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(157, 0, 255, 0.05) 0%, transparent 70%),
+                radial-gradient(circle at 20% 80%, rgba(0, 212, 255, 0.05) 0%, transparent 50%);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: #fff;
+            position: relative;
+        }
+
+        /* ดาวระยิบระยับ */
+        .stars-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+
+        /* ดาวตก */
+        .shooting-star {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.8), transparent);
+            animation: shoot var(--duration) linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes shoot {
+            0% { transform: translateX(0) translateY(0) rotate(45deg) scaleX(0); opacity: 0; }
+            10% { opacity: 1; scaleX(1); }
+            100% { transform: translateX(800px) translateY(800px) rotate(45deg) scaleX(2); opacity: 0; }
+        }
+
+        /* ดาวเคราะห์ต่างๆ */
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* โลก */
+        .earth {
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle at 30% 30%, #2b6cb0, #000);
+            box-shadow: -10px -10px 30px rgba(43, 108, 176, 0.4), inset 5px 5px 15px rgba(255,255,255,0.2);
+            left: 10%;
+            bottom: 15%;
+            animation: float 15s infinite ease-in-out;
+        }
+        .earth::after {
+            content: '';
+            position: absolute;
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            background: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+            opacity: 0.1;
+        }
+
+        /* ดาวเสาร์ */
+        .saturn {
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle at 30% 30%, #e9d8a6, #ae8625, #000);
+            right: 5%;
+            top: 10%;
+            animation: float 12s infinite ease-in-out reverse;
+        }
+        .saturn-ring {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 320px; height: 60px;
+            border: 15px solid rgba(233, 216, 166, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) rotate(-25deg);
+            box-shadow: 0 0 20px rgba(174, 134, 37, 0.2);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(3deg); }
+        }
+
+        /* Warp Animation Overlay */
+        #warp-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: black;
+            z-index: 500;
+            display: none;
+            justify-content: center; align-items: center;
+        }
+
+        .warp-line {
+            position: absolute;
+            background: linear-gradient(to right, transparent, var(--neon-blue), white);
+            height: 1px; width: 150px;
+            animation: warpMove 0.4s linear infinite;
+        }
+
+        @keyframes warpMove {
+            0% { transform: translate(-500%, -500%) scaleX(0.1); }
+            100% { transform: translate(500%, 500%) scaleX(3); }
+        }
+
+        /* Galactic Card */
+        .galactic-card {
+            background: rgba(10, 15, 30, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 3rem;
+            box-shadow: 0 0 60px rgba(0, 212, 255, 0.1);
+            z-index: 100;
+            width: 100%;
+            max-width: 480px;
+            padding: 3rem;
+            position: relative;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 5px;
+            background: linear-gradient(to right, #fff, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sci-fi-input {
+            background: rgba(0, 0, 0, 0.6) !important;
+            border: 1px solid rgba(0, 212, 255, 0.1) !important;
+            color: var(--neon-blue) !important;
+            font-family: 'Orbitron', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .sci-fi-input:focus {
+            border-color: var(--neon-blue) !important;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+            background: rgba(0, 212, 255, 0.05) !important;
+        }
+
+        .btn-warp {
+            background: linear-gradient(90deg, #00d4ff, #9d00ff);
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 3px;
+            overflow: hidden;
+            transition: all 0.4s;
+        }
+
+        .btn-warp:hover {
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            transform: scale(1.03);
+            letter-spacing: 5px;
+        }
+
+        #result-display {
+            animation: revealResult 1s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        @keyframes revealResult {
+            from { opacity: 0; transform: scale(0.9); filter: blur(15px); }
+            to { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- สภาพแวดล้อมอวกาศ -->
+    <div class="stars-container" id="stars"></div>
+    <div id="shooting-stars-container"></div>
+    
+    <div class="planet earth"></div>
+    <div class="planet saturn">
+        <div class="saturn-ring"></div>
+    </div>
+    
+    <!-- Warp Effect -->
+    <div id="warp-overlay"></div>
+
+    <div class="container px-4 z-[100] flex justify-center">
+        <div class="galactic-card">
+            <header class="mb-10">
+                <p class="text-[10px] tracking-[0.5em] uppercase text-blue-400 font-bold mb-3">Interstellar Health Scan</p>
+                <h1 class="text-4xl font-bold mb-2">SYSTEM BMI</h1>
+                <div class="flex justify-center items-center gap-3">
+                    <div class="h-[1px] w-12 bg-blue-500/30"></div>
+                    <div class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></div>
+                    <div class="h-[1px] w-12 bg-blue-500/30"></div>
+                </div>
+            </header>
+
+            <div id="input-sector" class="space-y-7">
+                <div class="text-left">
+                    <label class="block text-[10px] font-bold text-blue-300 uppercase mb-2 tracking-[0.2em] ml-1">Data: Height (cm)</label>
+                    <input type="number" id="height" placeholder="000" 
+                        class="w-full p-5 rounded-2xl text-2xl sci-fi-input outline-none text-center">
+                </div>
+
+                <div class="text-left">
+                    <label class="block text-[10px] font-bold text-blue-300 uppercase mb-2 tracking-[0.2em] ml-1">Data: Weight (kg)</label>
+                    <input type="number" id="weight" placeholder="00" 
+                        class="w-full p-5 rounded-2xl text-2xl sci-fi-input outline-none text-center">
+                </div>
+
+                <button onclick="startAnalysis()" 
+                    class="w-full py-5 btn-warp rounded-2xl font-bold text-white mt-4 uppercase">
+                    Launch Scanner
+                </button>
+            </div>
+
+            <!-- หน้าจอแสดงผลลัพธ์ -->
+            <div id="result-display" class="hidden mt-4">
+                <div class="flex flex-col items-center">
+                    <div id="status-tag" class="inline-block px-4 py-1 rounded-full text-[10px] font-bold uppercase border mb-6">Scanning...</div>
+                    <div class="flex items-baseline gap-2 mb-2">
+                        <span id="bmi-val" class="text-8xl font-black text-white tracking-tighter">00.0</span>
+                    </div>
+                    <h2 id="bmi-label" class="text-2xl font-bold text-blue-300 mb-6 tracking-wide">RESULT</h2>
+                    <div class="p-6 bg-white/5 rounded-3xl border border-white/10 w-full mb-8">
+                        <p id="bmi-desc" class="text-base text-white/80 font-light leading-relaxed"></p>
+                    </div>
+                    
+                    <button onclick="resetScan()" class="text-xs font-bold text-white/30 hover:text-blue-400 transition-all uppercase tracking-[0.3em]">
+                        [ Reset Interface ]
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // สร้างดาวพื้นหลัง
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 200; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = (Math.random() * 2 + 1) + 'px';
+            star.style.width = size;
+            star.style.height = size;
+            star.style.top = Math.random() * 100 + '%';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.setProperty('--duration', (Math.random() * 4 + 2) + 's');
+            starsContainer.appendChild(star);
+        }
+
+        // สร้างดาวตกสุ่ม
+        function createShootingStar() {
+            const container = document.getElementById('shooting-stars-container');
+            const star = document.createElement('div');
+            star.className = 'shooting-star';
+            star.style.top = Math.random() * 50 + '%';
+            star.style.left = Math.random() * 50 + '%';
+            const duration = (Math.random() * 1 + 0.5) + 's';
+            star.style.setProperty('--duration', duration);
+            star.style.width = (Math.random() * 100 + 50) + 'px';
+            
+            container.appendChild(star);
+            setTimeout(() => star.remove(), 2000);
+        }
+
+        setInterval(() => {
+            if (Math.random() > 0.7) createShootingStar();
+        }, 3000);
+
+        function playWarpEffect(callback) {
+            const overlay = document.getElementById('warp-overlay');
+            overlay.style.display = 'flex';
+            overlay.innerHTML = '';
+            
+            for (let i = 0; i < 60; i++) {
+                const line = document.createElement('div');
+                line.className = 'warp-line';
+                line.style.top = Math.random() * 100 + '%';
+                line.style.left = Math.random() * 100 + '%';
+                line.style.animationDelay = (Math.random() * 0.4) + 's';
+                overlay.appendChild(line);
+            }
+
+            setTimeout(() => {
+                overlay.style.opacity = '0';
+                overlay.style.transition = 'opacity 0.4s';
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    overlay.style.opacity = '1';
+                    callback();
+                }, 400);
+            }, 1000);
+        }
+
+        function startAnalysis() {
+            const h = document.getElementById('height').value;
+            const w = document.getElementById('weight').value;
+            
+            if (!h || !w || h <= 0 || w <= 0) return;
+
+            document.getElementById('input-sector').style.opacity = '0.3';
+            playWarpEffect(() => {
+                document.getElementById('input-sector').classList.add('hidden');
+                calculateBMI(h, w);
+            });
+        }
+
+        function calculateBMI(h, w) {
+            const bmi = (w / ((h/100) * (h/100))).toFixed(1);
+            const resDisplay = document.getElementById('result-display');
+            const resVal = document.getElementById('bmi-val');
+            const resLabel = document.getElementById('bmi-label');
+            const resDesc = document.getElementById('bmi-desc');
+            const statusTag = document.getElementById('status-tag');
+
+            resDisplay.classList.remove('hidden');
+            resVal.innerText = bmi;
+
+            let status = "";
+            let desc = "";
+            let color = "";
+            let tagClass = "";
+
+            if (bmi < 18.5) {
+                status = "Energy Critical";
+                desc = "มวลร่างกายของคุณเบากว่ามาตรฐานจักรวาล แนะนำให้เติมพลังงานด้วยสารอาหารที่เข้มข้นเพื่อเพิ่มแรงดึงดูดให้กับร่างกาย";
+                color = "#00d4ff";
+                tagClass = "bg-blue-500/20 text-blue-400 border-blue-500/30";
+            } else if (bmi >= 18.5 && bmi <= 22.9) {
+                status = "Optimal Orbit";
+                desc = "สถานะร่างกายสมบูรณ์แบบ! คุณอยู่ในวงโคจรที่สมดุลที่สุด พร้อมสำหรับการเดินทางข้ามกาแล็กซีด้วยความมั่นใจ";
+                color = "#00ff88";
+                tagClass = "bg-green-500/20 text-green-400 border-green-500/30";
+            } else if (bmi >= 23.0 && bmi <= 24.9) {
+                status = "Mass Warning";
+                desc = "ตรวจพบมวลร่างกายเกินเกณฑ์ปกติเล็กน้อย ลองปรับการเคลื่อนไหวร่างกายในโซนแรงโน้มถ่วงต่ำเพื่อรักษาสมดุลนะครับ";
+                color = "#f9d423";
+                tagClass = "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
+            } else {
+                status = "Gravity Overload";
+                desc = "ตรวจพบแรงดึงดูดส่วนเกินในระดับสูง อาจส่งผลต่อระบบขับเคลื่อนของหัวใจ แนะนำให้ปรับโปรแกรมการบริโภคโดยด่วน";
+                color = "#ff4e50";
+                tagClass = "bg-red-500/20 text-red-400 border-red-500/30";
+            }
+
+            resLabel.innerText = status.toUpperCase();
+            resVal.style.color = color;
+            resVal.style.textShadow = `0 0 30px ${color}44`;
+            resDesc.innerText = desc;
+            statusTag.className = `status-badge ${tagClass}`;
+            statusTag.innerText = "Scan Verified";
+        }
+
+        function resetScan() {
+            document.getElementById('height').value = '';
+            document.getElementById('weight').value = '';
+            document.getElementById('result-display').classList.add('hidden');
+            document.getElementById('input-sector').classList.remove('hidden');
+            document.getElementById('input-sector').style.opacity = '1';
+        }
+    </script>
+</body>
+</html>
